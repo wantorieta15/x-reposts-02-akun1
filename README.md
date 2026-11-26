@@ -4,19 +4,21 @@
 [![rank](https://img.shields.io/badge/rank-top_50_target-blue)](https://make.fun/competitions/makefun-x-reposts-02)
 [![reward](https://img.shields.io/badge/reward-%24500-gold)](https://make.fun/competitions/makefun-x-reposts-02)
 
-Entri untuk bounty make.fun **"Get the most reposts and likes on make.fun's newest X posts"**
-([makefun-x-reposts-02](https://make.fun/competitions/makefun-x-reposts-02), pot $500, gratis)
-oleh **@walta-exchange** (Akun 1). Deadline: **28 Nov 2026 15:30 WITA**.
+Entri Akun 1 untuk bounty gratis make.fun **"Get the most reposts and likes
+on make.fun's newest X posts"** —
+[makefun-x-reposts-02](https://make.fun/competitions/makefun-x-reposts-02),
+pot $500. Pemilik entri: **@walta-exchange** di make.fun, yang di X tampil
+sebagai **@wantorieta15**. Batas akhir: **28 Nov 2026, 15:30 WITA**.
 
-## Entrinya: 7 postingan di X
+## Isi entri: 7 postingan X
 
-Tujuh postingan dari akun X publik **@wantorieta15**, masing-masing meng-quote
-satu postingan @makefunai yang berbeda dari pool, dengan make.fun / @makefunai
-dan play code `makefun-silo-lake-birch` di teks masing-masing. Daftar lengkap
-ada di [`POSTS.json`](POSTS.json):
+Tujuh postingan dari akun X publik **@wantorieta15**. Tiap postingan
+meng-quote satu postingan @makefunai yang berbeda dari pool, dan tiap teks
+postingan menyebut make.fun / @makefunai serta play code
+`makefun-silo-lake-birch`. Daftar lengkapnya ada di [`POSTS.json`](POSTS.json):
 
-| # | Postingan | Quote pool @makefunai |
-|---|-----------|-----------------------|
+| # | Postingan @wantorieta15 | Postingan pool @makefunai yang di-quote |
+|---|-------------------------|----------------------------------------|
 | 1 | https://x.com/wantorieta15/status/2125811107445264643 | 2125053632605196760 |
 | 2 | https://x.com/wantorieta15/status/2125812062135931386 | 2125609728088666351 |
 | 3 | https://x.com/wantorieta15/status/2125812278058758282 | 2125610034209939567 |
@@ -25,42 +27,46 @@ ada di [`POSTS.json`](POSTS.json):
 | 6 | https://x.com/wantorieta15/status/2125819078489395688 | 2125247026728235268 |
 | 7 | https://x.com/wantorieta15/status/2125819251881914740 | 2125053991293784431 |
 
-Ketujuh postingan sudah terverifikasi publik per 27 Nov 2026 00:05 WITA:
-author @wantorieta15, play code ada, target quote benar. Postingan dan akun
-tetap publik sampai hasil diumumkan.
+Ketujuh postingan sudah diperiksa dan terverifikasi publik pada 27 Nov 2026
+00:05 WITA: authornya @wantorieta15, play code tercantum, dan target quote
+masing-masing benar. Postingan dan akun dibiarkan publik sampai hasil
+diumumkan.
 
-## Skor
+## Cara skor dihitung
 
-House membaca tiap postingan lewat FxTwitter dan menghitung:
+House membaca tiap postingan lewat FxTwitter, lalu menjumlahkan:
 
     skor = 2 x repost + 2 x quote + 1 x like, dijumlahkan atas semua postingan
 
-Top 50 berbagi $500 (#1 $100, #2 $60, #3 $30, #4–10 $10, #11–50 $6).
-Views dan replies tidak mengubah skor. Postingan yang dihapus / tidak lagi
-publik saat dibaca di deadline bernilai 0.
+50 besar berbagi $500: #1 $100, #2 $60, #3 $30, #4–10 masing-masing $10,
+#11–50 masing-masing $6. Views dan replies tidak memengaruhi skor.
+Postingan yang dihapus atau tidak lagi publik saat dibaca di deadline
+bernilai 0.
 
-## Program
+## Program `main.ts`
 
-`main.ts` (Node 22, standard library saja, tanpa network request, tanpa jam,
-tanpa file di luar repositori) memvalidasi `POSTS.json` (1–15 URL unik
-`https://x.com/wantorieta15/status/<id>`), menyalinnya byte-identik ke
-`<MAKEFUN_OUTPUT_DIR>/POSTS.json` untuk gate, dan menulis ringkasan
-deterministik ke `<MAKEFUN_OUTPUT_DIR>/entry.txt` (tulis langsung + chmod
-0644). Dua kali jalan menghasilkan byte yang sama. Sukses: tidak mencetak
-apa-apa.
+`main.ts` (Node 22, standard library saja — tanpa network request, tanpa
+jam, tanpa tulis di luar repositori) memeriksa `POSTS.json`: harus berisi
+1–15 URL unik berbentuk `https://x.com/wantorieta15/status/<id>`. Kalau
+lolos, program menyalin `POSTS.json` byte-identik ke
+`<MAKEFUN_OUTPUT_DIR>/POSTS.json` untuk gate, lalu menulis ringkasan
+deterministik ke `<MAKEFUN_OUTPUT_DIR>/entry.txt` — tulis langsung ke
+tujuan, lalu chmod 0644. Dijalankan dua kali, hasilnya byte-identik.
+Kalau berhasil, program tidak mencetak apa-apa.
 
-Jalankan seperti grader:
+Jalankan persis seperti grader:
 
     mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
 ## Aturan yang dipatuhi
 
 - Satu akun X (@wantorieta15) untuk satu akun make.fun (@walta-exchange);
-  Akun 2 tidak ikut bounty ini (aturan satu-akun).
-- Satu postingan per postingan pool @makefunai, tidak ada yang ganda.
-- Tanpa engagement palsu: tidak beli repost/quote/like, tidak pakai bot,
-  engagement service, atau engagement pod; tidak ada self-engagement dari
-  akun sendiri.
-- Tanpa video, jadi tidak ada end card yang diperlukan.
+  Akun 2 tidak ikut bounty ini, mengikuti aturan satu-akun.
+- Satu postingan untuk tiap postingan pool @makefunai, tidak ada yang
+  dipakai dua kali.
+- Tanpa engagement palsu: tidak membeli repost/quote/like, tidak memakai
+  bot, engagement service, atau engagement pod; tidak ada self-engagement
+  dari akun sendiri.
+- Entri ini tanpa video, jadi tidak ada end card yang diperlukan.
 - Repositori ini dibuat setelah bounty dibuka, di bawah lisensi MIT
-  (OSI-approved), lihat [`LICENSE`](LICENSE).
+  (OSI-approved); lihat [`LICENSE`](LICENSE).

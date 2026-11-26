@@ -1,22 +1,27 @@
-// makefun-x-reposts-02 — entri Akun 1 (@walta-exchange di make.fun,
-// @wantorieta15 di X). Program ini hanya menyiapkan berkas entri dari
-// POSTS.json: memvalidasi daftar URL postingan, menyalin POSTS.json apa
-// adanya ke direktori output untuk gate, dan menulis ringkasan
-// deterministik entry.txt. Node 22, standard library saja.
+// Entri Akun 1 (@walta-exchange di make.fun, @wantorieta15 di X) untuk
+// bounty makefun-x-reposts-02: "Get the most reposts and likes on
+// make.fun's newest X posts". Tugas program ini sempit saja: ambil daftar
+// URL postingan dari POSTS.json, periksa satu per satu, lalu hasilkan dua
+// berkas di direktori output — POSTS.json disalin apa adanya dan entry.txt
+// berisi ringkasan yang selalu sama untuk input yang sama.
 //
-// Tidak ada network, tidak ada jam dinding, tidak ada angka acak, dan
-// tidak ada tulis ke luar repositori/output: dua kali jalan menghasilkan
-// byte yang sama persis. Sukses berarti diam — tidak ada yang dicetak.
+// Isi entry.txt adalah kontrak dengan grader, jadi susunan dan ejaan
+// barisnya dijaga tetap. Yang boleh berubah hanya cara program sampai ke
+// sana, bukan hasil akhirnya.
 //
-// Entrinya: 7 postingan @wantorieta15, masing-masing meng-quote satu
-// postingan @makefunai yang berbeda dari pool, dengan make.fun /
-// @makefunai dan play code makefun-silo-lake-birch di teksnya. Skor
-// dihitung house dari X: 2 x repost + 2 x quote + 1 x like per
-// postingan, dijumlahkan; top 50 berbagi $500. Deadline 28 Nov 2026
-// 15:30 WITA.
+// Batasan yang dipegang teguh: Node 22 dengan standard library saja.
+// Tanpa request jaringan, tanpa membaca jam, tanpa angka acak, dan tanpa
+// menulis ke mana pun di luar direktori output. Dijalankan dua kali,
+// hasilnya byte-identik. Kalau berhasil, program diam total.
 //
-// Jalankan seperti grader:
+// Cara jalan (persis seperti grader):
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+//
+// Konteks bounty: 7 postingan @wantorieta15, tiap-tiap meng-quote satu
+// postingan @makefunai yang berlainan, dengan play code
+// makefun-silo-lake-birch di teksnya. Skor dihitung house: tiap postingan
+// 2 x repost + 2 x quote + 1 x like, dijumlahkan; 50 besar berbagi $500.
+// Batas akhir 28 Nov 2026 pukul 15:30 WITA.
 
 import {
   chmodSync,
@@ -27,170 +32,165 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
-// ---------------------------------------------------------------------------
-// Konfigurasi
-// ---------------------------------------------------------------------------
-
-const COMPETITION = 'makefun-x-reposts-02';
-const HANDLE_LINE = 'handle: @walta-exchange (make.fun) / @wantorieta15 (X)';
-const PLAY_CODE_LINE = 'play code: makefun-silo-lake-birch';
-const SCORE_LINE =
+// Nilai-nilai tetap yang muncul di ringkasan maupun di aturan validasi.
+const COMP_ID = 'makefun-x-reposts-02';
+const HANDLE_TEXT = 'handle: @walta-exchange (make.fun) / @wantorieta15 (X)';
+const PLAY_CODE_TEXT = 'play code: makefun-silo-lake-birch';
+const SCORE_TEXT =
   'score: 2 x reposts + 2 x quotes + 1 x likes, summed over all posts';
-const MIN_POSTS = 1;
-const MAX_POSTS = 15;
+const MIN_COUNT = 1;
+const MAX_COUNT = 15;
 
-// Satu-satunya bentuk URL yang diterima: postingan @wantorieta15 di
-// x.com atau twitter.com, dengan id status numerik di ujungnya.
-const POST_URL =
+// Pola satu-satunya URL yang sah: postingan @wantorieta15 di x.com atau
+// twitter.com, diakhiri id status berupa angka. Grup kedua menangkap id
+// itu untuk dipakai di ringkasan (host selalu dinormalisasi ke x.com).
+const POST_PATTERN =
   /^https:\/\/(x\.com|twitter\.com)\/wantorieta15\/status\/(\d+)$/;
 
+// Lokasi baca dan lokasi tulis diambil dari environment grader; nilai
+// bawaan mengikuti konvensi make.fun (/bot masuk, /output keluar).
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const OUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// ---------------------------------------------------------------------------
-// Kegagalan: satu jalur keluar untuk semua kesalahan input/IO.
-// ---------------------------------------------------------------------------
-
-function fail(message: string): never {
+// Semua kegagalan berhenti di sini: satu baris ke stderr, keluar kode 1.
+// Tidak ada pengecualian yang lolos ke atas, tidak ada jejak setengah jadi
+// yang dibiarkan seolah-olah berhasil.
+function abort(message: string): never {
   console.error(message);
   process.exit(1);
 }
 
-// ---------------------------------------------------------------------------
-// Tahap 1 — muat POSTS.json mentah dari direktori bot.
-// ---------------------------------------------------------------------------
-
-function loadPostsRaw(botDir: string): string {
-  const postsPath = join(botDir, 'POSTS.json');
+// Langkah pertama: baca POSTS.json mentah sebagai teks. Isinya belum
+// diartikan di sini — parsing ditangani langkah berikutnya supaya pesan
+// galat baca berkas dan galat JSON tidak tercampur.
+function readPostsDocument(botDir: string): string {
+  const sourcePath = join(botDir, 'POSTS.json');
   try {
-    return readFileSync(postsPath, 'utf8');
+    return readFileSync(sourcePath, 'utf8');
   } catch (err) {
-    fail(
+    abort(
       `POSTS.json could not be read from ${botDir}: ${(err as Error).message}`,
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// Tahap 2 — parse JSON dan ambil array "posts", dengan pesan galat yang
-// sama seperti sebelumnya untuk setiap bentuk yang tidak valid.
-// ---------------------------------------------------------------------------
-
-function parsePostsArray(raw: string): unknown[] {
-  let data: unknown;
+// Langkah kedua: ubah teks mentah menjadi daftar postingan. Yang diterima
+// hanya objek JSON dengan kunci "posts" berisi array; jumlahnya dibatasi
+// 1 sampai 15 mengikuti aturan bounty. Setiap bentuk lain ditolak dengan
+// pesan yang menjelaskan apa yang salah.
+function decodePostList(raw: string): unknown[] {
+  let parsed: unknown;
   try {
-    data = JSON.parse(raw as string);
+    parsed = JSON.parse(raw as string);
   } catch (err) {
-    fail(`POSTS.json is not valid JSON: ${(err as Error).message}`);
+    abort(`POSTS.json is not valid JSON: ${(err as Error).message}`);
   }
+  const posts = (parsed as { posts?: unknown }).posts;
   if (
-    typeof data !== 'object' ||
-    data === null ||
-    !Array.isArray((data as { posts?: unknown }).posts)
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !Array.isArray(posts)
   ) {
-    fail('POSTS.json must be an object with a "posts" array.');
+    abort('POSTS.json must be an object with a "posts" array.');
   }
-  const posts = (data as { posts: unknown[] }).posts;
-  if (posts.length < MIN_POSTS || posts.length > MAX_POSTS) {
-    fail(
-      `POSTS.json must name ${MIN_POSTS} to ${MAX_POSTS} posts, found ${posts.length}.`,
+  if (posts.length < MIN_COUNT || posts.length > MAX_COUNT) {
+    abort(
+      `POSTS.json must name ${MIN_COUNT} to ${MAX_COUNT} posts, found ${posts.length}.`,
     );
   }
   return posts;
 }
 
-// ---------------------------------------------------------------------------
-// Tahap 3 — validasi per URL: harus string, harus URL postingan
-// @wantorieta15, dan tidak boleh ada yang ganda. Mengembalikan id status
-// (angka di ujung URL) untuk dipakai di ringkasan.
-// ---------------------------------------------------------------------------
-
-function extractStatusId(entry: unknown, seen: Set<string>): string {
+// Langkah ketiga: periksa satu entri daftar. Entri harus berupa string,
+// harus cocok dengan pola URL postingan @wantorieta15, dan belum pernah
+// muncul sebelumnya. Kalau lolos, kembalikan id statusnya.
+function statusIdOf(entry: unknown, alreadySeen: Set<string>): string {
   if (typeof entry !== 'string') {
-    fail('Every entry of POSTS.json "posts" must be a string URL.');
+    abort('Every entry of POSTS.json "posts" must be a string URL.');
   }
-  const match = POST_URL.exec(entry);
-  if (match === null) {
-    fail(`Not a @wantorieta15 post URL: ${entry}`);
+  const found = POST_PATTERN.exec(entry);
+  if (found === null) {
+    abort(`Not a @wantorieta15 post URL: ${entry}`);
   }
-  if (seen.has(entry)) {
-    fail(`Duplicate post URL in POSTS.json: ${entry}`);
+  if (alreadySeen.has(entry)) {
+    abort(`Duplicate post URL in POSTS.json: ${entry}`);
   }
-  seen.add(entry);
-  return match[2] as string;
+  alreadySeen.add(entry);
+  return found[2] as string;
 }
 
-function collectStatusIds(posts: unknown[]): string[] {
+// Terapkan pemeriksaan di atas ke seluruh daftar, urut dari pertama
+// sampai terakhir, dan kumpulkan id-id status yang lolos.
+function gatherStatusIds(list: unknown[]): string[] {
   const seen = new Set<string>();
   const ids: string[] = [];
-  for (const entry of posts) {
-    ids.push(extractStatusId(entry, seen));
+  for (const entry of list) {
+    ids.push(statusIdOf(entry, seen));
   }
   return ids;
 }
 
-// ---------------------------------------------------------------------------
-// Tahap 4 — bangun isi entry.txt dari id-id yang sudah tervalidasi.
-// Baris-baris ini adalah kontrak output: urutan dan tulisannya tetap.
-// URL selalu dinormalisasi ke x.com, apa pun host asalnya.
-// ---------------------------------------------------------------------------
+// Satu baris daftar postingan di ringkasan. Host selalu x.com walau URL
+// asal memakai twitter.com, dan id ditulis apa adanya tanpa ubahan.
+function formatPostLine(id: string): string {
+  return `- https://x.com/wantorieta15/status/${id}`;
+}
 
-function buildEntry(ids: string[]): string {
-  const lines: string[] = [
-    COMPETITION,
-    HANDLE_LINE,
-    PLAY_CODE_LINE,
+// Langkah keempat: susun teks entry.txt dari id-id yang sudah lolos.
+// Tiap id menjadi satu baris lewat formatPostLine di atas. Baris
+// penutup selalu diakhiri newline, termasuk baris terakhir.
+function renderSummary(ids: string[]): string {
+  const head: string[] = [
+    COMP_ID,
+    HANDLE_TEXT,
+    PLAY_CODE_TEXT,
     `posts: ${ids.length}`,
-    SCORE_LINE,
+    SCORE_TEXT,
     'posts:',
   ];
-  for (const id of ids) {
-    lines.push(`- https://x.com/wantorieta15/status/${id}`);
-  }
-  return lines.join('\n') + '\n';
+  const body = ids.map((id) => formatPostLine(id));
+  return [...head, ...body].join('\n') + '\n';
 }
 
-// ---------------------------------------------------------------------------
-// Tahap 5 — tulis output. entry.txt ditulis LANGSUNG ke tujuannya
-// (tanpa file temp, tanpa rename) lalu chmod 0644 eksplisit, supaya
-// grader dari uid lain bisa membacanya. POSTS.json disalin byte-identik.
-// ---------------------------------------------------------------------------
-
-function writeEntryFile(outputDir: string, report: string): void {
-  const entryPath = join(outputDir, 'entry.txt');
+// Langkah kelima (a): tulis ringkasan ke <output>/entry.txt. Ditulis
+// langsung ke berkas tujuan — tanpa berkas sementara dan tanpa rename —
+// lalu mode 0644 dipasang eksplisit supaya grader yang berjalan sebagai
+// uid lain tetap bisa membaca berkasnya.
+function saveSummary(outDir: string, text: string): void {
+  const target = join(outDir, 'entry.txt');
   try {
-    writeFileSync(entryPath, report, 'utf8');
-    chmodSync(entryPath, 0o644);
+    writeFileSync(target, text, 'utf8');
+    chmodSync(target, 0o644);
   } catch (err) {
-    fail(
-      `entry.txt could not be written to ${outputDir}: ${(err as Error).message}`,
+    abort(
+      `entry.txt could not be written to ${outDir}: ${(err as Error).message}`,
     );
   }
 }
 
-function copyPostsFile(botDir: string, outputDir: string): void {
-  const postsPath = join(botDir, 'POSTS.json');
+// Langkah kelima (b): salin POSTS.json dari direktori bot ke direktori
+// output tanpa mengubah satu byte pun — gate membacanya dari sana.
+function mirrorPostsFile(botDir: string, outDir: string): void {
   try {
-    copyFileSync(postsPath, join(outputDir, 'POSTS.json'));
+    copyFileSync(join(botDir, 'POSTS.json'), join(outDir, 'POSTS.json'));
   } catch (err) {
-    fail(
-      `POSTS.json could not be copied to ${outputDir}: ${(err as Error).message}`,
+    abort(
+      `POSTS.json could not be copied to ${outDir}: ${(err as Error).message}`,
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// Orkestrasi.
-// ---------------------------------------------------------------------------
-
-function main(): void {
-  const raw = loadPostsRaw(BOT_DIR);
-  const posts = parsePostsArray(raw);
-  const ids = collectStatusIds(posts);
-  const report = buildEntry(ids);
-  mkdirSync(OUTPUT_DIR, { recursive: true });
-  copyPostsFile(BOT_DIR, OUTPUT_DIR);
-  writeEntryFile(OUTPUT_DIR, report);
+// Alur utama: baca, uraikan, periksa, susun, lalu tulis. Direktori
+// output dibuat dulu (rekursif) supaya kedua penulisan di bawah tidak
+// gagal hanya karena direktorinya belum ada.
+function run(): void {
+  const raw = readPostsDocument(BOT_DIR);
+  const list = decodePostList(raw);
+  const ids = gatherStatusIds(list);
+  const text = renderSummary(ids);
+  mkdirSync(OUT_DIR, { recursive: true });
+  mirrorPostsFile(BOT_DIR, OUT_DIR);
+  saveSummary(OUT_DIR, text);
 }
 
-main();
+run();
