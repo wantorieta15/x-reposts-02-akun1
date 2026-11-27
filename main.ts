@@ -17,7 +17,7 @@
 // Cara jalan (persis seperti grader):
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 //
-// Konteks bounty: 7 postingan @wantorieta15, tiap-tiap meng-quote satu
+// Konteks bounty: 9 postingan @wantorieta15, tiap-tiap meng-quote satu
 // postingan @makefunai yang berlainan, dengan play code
 // makefun-silo-lake-birch di teksnya. Skor dihitung house: tiap postingan
 // 2 x repost + 2 x quote + 1 x like, dijumlahkan; 50 besar berbagi $500.

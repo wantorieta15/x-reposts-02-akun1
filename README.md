@@ -10,9 +10,9 @@ on make.fun's newest X posts"** —
 pot $500. Pemilik entri: **@walta-exchange** di make.fun, yang di X tampil
 sebagai **@wantorieta15**. Batas akhir: **28 Nov 2026, 15:30 WITA**.
 
-## Isi entri: 7 postingan X
+## Isi entri: 9 postingan X
 
-Tujuh postingan dari akun X publik **@wantorieta15**. Tiap postingan
+Sembilan postingan dari akun X publik **@wantorieta15**. Tiap postingan
 meng-quote satu postingan @makefunai yang berbeda dari pool, dan tiap teks
 postingan menyebut make.fun / @makefunai serta play code
 `makefun-silo-lake-birch`. Daftar lengkapnya ada di [`POSTS.json`](POSTS.json):
@@ -26,9 +26,12 @@ postingan menyebut make.fun / @makefunai serta play code
 | 5 | https://x.com/wantorieta15/status/2125818850004582748 | 2125246707512553850 |
 | 6 | https://x.com/wantorieta15/status/2125819078489395688 | 2125247026728235268 |
 | 7 | https://x.com/wantorieta15/status/2125819251881914740 | 2125053991293784431 |
+| 8 | https://x.com/wantorieta15/status/2126135710302507164 | 2125971754229125302 |
+| 9 | https://x.com/wantorieta15/status/2126135918998487345 | 2125972062460084331 |
 
-Ketujuh postingan sudah diperiksa dan terverifikasi publik pada 27 Nov 2026
-00:05 WITA: authornya @wantorieta15, play code tercantum, dan target quote
+Kesembilan postingan sudah diperiksa dan terverifikasi publik: postingan
+1–7 terverifikasi 26 Nov 2026, dan postingan 8–9 terverifikasi 27 Nov 2026
+10:07 WITA: authornya @wantorieta15, play code tercantum, dan target quote
 masing-masing benar. Postingan dan akun dibiarkan publik sampai hasil
 diumumkan.
 
