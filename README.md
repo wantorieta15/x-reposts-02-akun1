@@ -4,18 +4,20 @@
 [![rank](https://img.shields.io/badge/rank-top_50_target-blue)](https://make.fun/competitions/makefun-x-reposts-02)
 [![reward](https://img.shields.io/badge/reward-%24500-gold)](https://make.fun/competitions/makefun-x-reposts-02)
 
-Entri Akun 1 untuk bounty gratis make.fun **"Get the most reposts and likes
-on make.fun's newest X posts"** —
+Ini entri Akun 1 untuk bounty gratis make.fun **"Get the most reposts and
+likes on make.fun's newest X posts"** —
 [makefun-x-reposts-02](https://make.fun/competitions/makefun-x-reposts-02),
-pot $500. Pemilik entri: **@walta-exchange** di make.fun, yang di X tampil
-sebagai **@wantorieta15**. Batas akhir: **28 Nov 2026, 15:30 WITA**.
+dengan pot hadiah $500. Entri ini milik **@walta-exchange** di make.fun,
+yang di X dikenal sebagai **@wantorieta15**. Batas akhirnya:
+**28 Nov 2026, 15:30 WITA**.
 
 ## Isi entri: 9 postingan X
 
-Sembilan postingan dari akun X publik **@wantorieta15**. Tiap postingan
-meng-quote satu postingan @makefunai yang berbeda dari pool, dan tiap teks
-postingan menyebut make.fun / @makefunai serta play code
-`makefun-silo-lake-birch`. Daftar lengkapnya ada di [`POSTS.json`](POSTS.json):
+Sembilan postingan dari akun X publik **@wantorieta15**. Masing-masing
+postingan meng-quote satu postingan @makefunai yang berbeda dari pool,
+dan teks tiap postingan menyebut make.fun / @makefunai beserta play code
+`makefun-silo-lake-birch`. Daftar lengkapnya tercantum di
+[`POSTS.json`](POSTS.json):
 
 | # | Postingan @wantorieta15 | Postingan pool @makefunai yang di-quote |
 |---|-------------------------|----------------------------------------|
@@ -29,11 +31,11 @@ postingan menyebut make.fun / @makefunai serta play code
 | 8 | https://x.com/wantorieta15/status/2126135710302507164 | 2125971754229125302 |
 | 9 | https://x.com/wantorieta15/status/2126135918998487345 | 2125972062460084331 |
 
-Kesembilan postingan sudah diperiksa dan terverifikasi publik: postingan
-1–7 terverifikasi 26 Nov 2026, dan postingan 8–9 terverifikasi 27 Nov 2026
-10:07 WITA: authornya @wantorieta15, play code tercantum, dan target quote
-masing-masing benar. Postingan dan akun dibiarkan publik sampai hasil
-diumumkan.
+Kesembilan postingan sudah diperiksa dan terkonfirmasi publik: postingan
+1–7 terverifikasi 26 Nov 2026, sedangkan postingan 8–9 terverifikasi
+27 Nov 2026 10:07 WITA — authornya @wantorieta15, play code tercantum,
+dan target quote masing-masing benar. Postingan dan akun dibiarkan publik
+sampai hasil diumumkan.
 
 ## Cara skor dihitung
 
@@ -49,7 +51,7 @@ bernilai 0.
 ## Program `main.ts`
 
 `main.ts` (Node 22, standard library saja — tanpa network request, tanpa
-jam, tanpa tulis di luar repositori) memeriksa `POSTS.json`: harus berisi
+jam, tanpa tulis di luar repositori) memeriksa `POSTS.json`: isinya harus
 1–15 URL unik berbentuk `https://x.com/wantorieta15/status/<id>`. Kalau
 lolos, program menyalin `POSTS.json` byte-identik ke
 `<MAKEFUN_OUTPUT_DIR>/POSTS.json` untuk gate, lalu menulis ringkasan
